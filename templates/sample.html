@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+    <h1>Prediksi dari Data CSV</h1>
+    <p>Masukkan nomor baris dataset untuk melihat contoh gambar dan hasil prediksi.</p>
+</div>
+
+{% if not model_ready %}
+<div class="alert warning-box">
+    Model belum tersedia. Jalankan <code>python train_model.py</code>, lalu restart web dengan <code>python app.py</code>.
+</div>
+{% endif %}
+
+<div class="card">
+    <form action="{{ url_for('sample') }}" method="post" class="form inline-form">
+        <label>Nomor baris CSV</label>
+        <input type="number" name="row_index" value="0" min="0">
+        <button type="submit">Tampilkan</button>
+    </form>
+</div>
+
+{% if sample %}
+<div class="result-layout">
+    <div class="card">
+        <h3>Sample Baris #{{ sample.row_index }}</h3>
+        <img src="{{ sample.image_url }}" alt="Sample image" class="preview-img pixelated">
+        <p>Label asli: <strong>{{ sample.actual_label }}</strong></p>
+    </div>
+    <div class="card">
+        <h3>Hasil Prediksi</h3>
+        {% if sample.prediction %}
+            <h2>{{ sample.prediction.label }}</h2>
+            <p>Confidence: <strong>{{ "%.2f"|format(sample.prediction.confidence) }}%</strong></p>
+            <h4>Top 3</h4>
+            <ul>
+                {% for name, score in sample.prediction.top3 %}
+                    <li>{{ name }} — {{ "%.2f"|format(score) }}%</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Model belum siap, prediksi belum bisa dilakukan.</p>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="alert">Dataset tidak ditemukan di folder data/.</div>
+{% endif %}
+{% endblock %}

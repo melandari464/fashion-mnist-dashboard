@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="badge">Deep Learning Web App</p>
+        <h1>Klasifikasi Gambar Pakaian Menggunakan CNN</h1>
+        <p>
+            Aplikasi ini menggunakan dataset Fashion-MNIST dari file CSV.
+            Model CNN akan memprediksi jenis pakaian berdasarkan gambar 28×28 piksel.
+        </p>
+        <div class="actions">
+            <a class="button" href="{{ url_for('predict') }}">Upload Gambar</a>
+            <a class="button secondary" href="{{ url_for('sample') }}">Coba Data CSV</a>
+        </div>
+    </div>
+    <div class="card status-card">
+        <h3>Status Model</h3>
+        {% if model_ready %}
+            <p class="success">Model sudah siap digunakan.</p>
+        {% else %}
+            <p class="warning">Model belum ada.</p>
+            <code>python train_model.py</code>
+            <p>Jalankan perintah di atas dahulu, lalu restart Flask.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="grid">
+    <div class="card">
+        <h3>Dataset</h3>
+        <p>CSV berisi label dan 784 nilai piksel untuk gambar 28×28.</p>
+    </div>
+    <div class="card">
+        <h3>Model</h3>
+        <p>CNN dengan Conv2D, MaxPooling, Dense, Dropout, dan Softmax.</p>
+    </div>
+    <div class="card">
+        <h3>Output</h3>
+        <p>Prediksi kelas pakaian dan confidence dalam persen.</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+    <h1>Prediksi dari Upload Gambar</h1>
+    <p>Upload gambar pakaian sederhana. Sistem akan mengubahnya menjadi 28×28 grayscale.</p>
+</div>
+
+{% if not model_ready %}
+<div class="alert warning-box">
+    Model belum tersedia. Jalankan <code>python train_model.py</code>, lalu restart web dengan <code>python app.py</code>.
+</div>
+{% endif %}
+
+<div class="card">
+    <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" class="form">
+        <label>Pilih gambar PNG/JPG/JPEG</label>
+        <input type="file" name="image" accept="image/png, image/jpeg" required>
+        <button type="submit">Prediksi</button>
+    </form>
+</div>
+
+{% if image_url %}
+<div class="result-layout">
+    <div class="card">
+        <h3>Gambar</h3>
+        <img src="{{ image_url }}" alt="Uploaded image" class="preview-img">
+    </div>
+    <div class="card">
+        <h3>Hasil Prediksi</h3>
+        {% if result %}
+            <h2>{{ result.label }}</h2>
+            <p>Confidence: <strong>{{ "%.2f"|format(result.confidence) }}%</strong></p>
+            <h4>Top 3</h4>
+            <ul>
+                {% for name, score in result.top3 %}
+                    <li>{{ name }} — {{ "%.2f"|format(score) }}%</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Model belum siap, prediksi belum bisa dilakukan.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
